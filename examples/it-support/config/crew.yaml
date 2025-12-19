@@ -1,0 +1,49 @@
+version: "1.0"
+description: "IT Support Crew - Multi-agent system for IT diagnostics"
+
+entry_point: orchestrator
+
+agents:
+  - orchestrator
+  - clarifier
+  - executor
+
+settings:
+  max_handoffs: 5
+  max_rounds: 10
+  timeout_seconds: 300
+  language: en
+  organization: IT-Support-Team
+
+routing:
+  signals:
+    orchestrator:
+      - signal: "[ROUTE_EXECUTOR]"
+        target: executor
+        description: "Route directly to executor for diagnosis"
+      - signal: "[ROUTE_CLARIFIER]"
+        target: clarifier
+        description: "Route to clarifier for more information"
+    clarifier:
+      - signal: "[READY]"
+        target: executor
+        description: "Clarification complete, ready for executor"
+    executor:
+      - signal: "[COMPLETE]"
+        target: null
+        description: "Diagnosis complete"
+
+  defaults:
+    orchestrator: clarifier
+    clarifier: executor
+    executor: null
+
+  agent_behaviors:
+    orchestrator:
+      wait_for_signal: true
+      auto_route: false
+    clarifier:
+      wait_for_signal: true
+      auto_route: false
+    executor:
+      is_terminal: true
